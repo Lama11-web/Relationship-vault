@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private vault owner profile and appearance metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Owner display name." },
+        "email": { "type": "string", "description": "Owner email address." },
+        "themePreference": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "themePreference", "createdAt", "updatedAt"]
+    },
+    "Relationship": {
+      "title": "Relationship",
+      "description": "Dedicated digital archive for one person in the user's relationship history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "nickname": { "type": "string" },
+        "category": { "type": "string", "enum": ["PARTNER", "SPOUSE", "FIRST_LOVE", "LONG_TERM", "SHORT_TERM", "CRUSH", "OTHER"] },
+        "status": { "type": "string", "enum": ["CURRENT", "PAST", "ON_HOLD", "ARCHIVED"] },
+        "startDateEpochDay": { "type": "integer" },
+        "endDateEpochDay": { "type": "integer" },
+        "locationStarted": { "type": "string" },
+        "description": { "type": "string" },
+        "privateNotesEnc": { "type": "string", "description": "AES-GCM encrypted personal notes and reflections." },
+        "profilePhotoFile": { "type": "string", "description": "Private local encrypted filename." },
+        "coverPhotoFile": { "type": "string", "description": "Private local encrypted filename." },
+        "favoriteFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "status", "startDateEpochDay", "favoriteFlag", "createdAt", "updatedAt"]
+    },
+    "MemoryPhoto": {
+      "title": "MemoryPhoto",
+      "description": "Private photograph and album entry associated with a relationship.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "relationshipId": { "type": "string" },
+        "albumName": { "type": "string" },
+        "caption": { "type": "string" },
+        "localFileName": { "type": "string" },
+        "photoDateEpochDay": { "type": "integer" },
+        "favoriteFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "relationshipId", "albumName", "localFileName", "photoDateEpochDay", "favoriteFlag", "createdAt", "updatedAt"]
+    },
+    "TimelineEvent": {
+      "title": "TimelineEvent",
+      "description": "Chronological milestone or memory event in a relationship.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "relationshipId": { "type": "string" },
+        "title": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["FIRST_MEETING", "FIRST_CONVERSATION", "FIRST_DATE", "ANNIVERSARY", "BIRTHDAY", "TRIP", "SPECIAL_OCCASION", "IMPORTANT_CONVERSATION", "MILESTONE", "ENDING", "OTHER"] },
+        "eventDateEpochDay": { "type": "integer" },
+        "description": { "type": "string" },
+        "privateNotesEnc": { "type": "string" },
+        "photoFileName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "relationshipId", "title", "eventType", "eventDateEpochDay", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private reflection or lesson, optionally linked to a relationship.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "relationshipId": { "type": "string" },
+        "title": { "type": "string" },
+        "contentEnc": { "type": "string" },
+        "moodTag": { "type": "string", "enum": ["GRATEFUL", "REFLECTIVE", "NOSTALGIC", "JOYFUL", "LESSON", "HEALING", "PEACEFUL"] },
+        "entryDateEpochDay": { "type": "integer" },
+        "photoFileName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "contentEnc", "moodTag", "entryDateEpochDay", "createdAt", "updatedAt"]
+    },
+    "ImportantDate": {
+      "title": "ImportantDate",
+      "description": "Birthday, anniversary, milestone, or custom reminder.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "relationshipId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateType": { "type": "string", "enum": ["BIRTHDAY", "ANNIVERSARY", "MILESTONE", "SPECIAL_OCCASION", "CUSTOM"] },
+        "month": { "type": "integer" },
+        "dayOfMonth": { "type": "integer" },
+        "year": { "type": "integer" },
+        "recurringYearly": { "type": "boolean" },
+        "reminderEnabled": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dateType", "month", "dayOfMonth", "recurringYearly", "reminderEnabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user vault profile and settings."
+    },
+    "/users/{userId}/relationships/{relationshipId}": {
+      "schema": { "$ref": "#/entities/Relationship" },
+      "description": "User's private relationship archives."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryPhoto" },
+      "description": "User's private photo collection metadata."
+    },
+    "/users/{userId}/timeline_events/{eventId}": {
+      "schema": { "$ref": "#/entities/TimelineEvent" },
+      "description": "User's chronological relationship timeline events."
+    },
+    "/users/{userId}/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User's private personal journal entries."
+    },
+    "/users/{userId}/important_dates/{dateId}": {
+      "schema": { "$ref": "#/entities/ImportantDate" },
+      "description": "User's birthdays, anniversaries, and custom reminders."
+    }
+  }
+}

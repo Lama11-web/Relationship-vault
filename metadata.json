@@ -1,0 +1,6 @@
+{
+  "name": "Relationship Vault",
+  "description": "A private personal relationship history book, photo archive, timeline, and digital journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
